@@ -1,0 +1,6 @@
+/* Ajustes visuales */
+.card { border-radius: 1rem; }
+.btn, .form-control, .form-select { border-radius: 0.8rem; }
+.navbar { backdrop-filter: blur(6px); }
+.table { --bs-table-bg: transparent; }
+.badge { font-size: .85rem; }

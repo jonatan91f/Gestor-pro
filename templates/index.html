@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex flex-wrap align-items-end justify-content-between gap-3 mb-3">
+  <h2 class="m-0">Resumen de {{ month_name }} {{ year }}</h2>
+  <form class="row g-2" method="get">
+    <div class="col-auto">
+      <select name="month" class="form-select">
+        {% for m,v in month_choices %}
+          <option value="{{ m }}" {{ 'selected' if m==month else '' }}>{{ v }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-auto">
+      <input type="number" name="year" class="form-control" value="{{ year }}" min="2000" max="2100">
+    </div>
+    <div class="col-auto">
+      <button class="btn btn-outline-primary">Filtrar</button>
+    </div>
+  </form>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-12 col-md-4">
+    <div class="card shadow-sm h-100">
+      <div class="card-body">
+        <h6 class="text-uppercase text-secondary mb-1">Ingresos</h6>
+        <div class="display-6 fw-bold text-success">{{ '%.2f'|format(total_income) }} €</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-12 col-md-4">
+    <div class="card shadow-sm h-100">
+      <div class="card-body">
+        <h6 class="text-uppercase text-secondary mb-1">Gastos</h6>
+        <div class="display-6 fw-bold text-danger">{{ '%.2f'|format(total_expense) }} €</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-12 col-md-4">
+    <div class="card shadow-sm h-100">
+      <div class="card-body">
+        <h6 class="text-uppercase text-secondary mb-1">Balance</h6>
+        <div class="display-6 fw-bold {{ 'text-success' if balance>=0 else 'text-danger' }}">{{ '%.2f'|format(balance) }} €</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-12 col-lg-6">
+    <div class="card shadow-sm">
+      <div class="card-header">Gastos por categoría</div>
+      <div class="card-body">
+        <canvas id="chartExpenses"></canvas>
+      </div>
+    </div>
+  </div>
+  <div class="col-12 col-lg-6">
+    <div class="card shadow-sm">
+      <div class="card-header">Ingresos por categoría</div>
+      <div class="card-body">
+        <canvas id="chartIncome"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const expenseLabels = {{ expense_labels|tojson }};
+const expenseValues = {{ expense_values|tojson }};
+const incomeLabels = {{ income_labels|tojson }};
+const incomeValues = {{ income_values|tojson }};
+
+const ctx1 = document.getElementById('chartExpenses');
+new Chart(ctx1, {
+  type: 'bar',
+  data: { labels: expenseLabels, datasets: [{ label: '€', data: expenseValues }] },
+  options: { responsive: true, scales: { y: { beginAtZero: true } } }
+});
+
+const ctx2 = document.getElementById('chartIncome');
+new Chart(ctx2, {
+  type: 'doughnut',
+  data: { labels: incomeLabels, datasets: [{ data: incomeValues }] },
+  options: { responsive: true }
+});
+</script>
+{% endblock %}
